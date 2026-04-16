@@ -1,301 +1,183 @@
-Crowdfix – Decentralized Civic Reporting & Accountability Platform
+# CrowdFix – Decentralized Civic Reporting and Accountability Platform
 
-Crowdfix is a Web3-enabled civic engagement platform that empowers citizens to report real-world issues and promotes government accountability through verification workflows, gamification, and blockchain-based rewards.
+CrowdFix is a Web3-based civic engagement platform that allows citizens to report real-world issues while ensuring transparency, accountability, and trust through blockchain technology on Aptos.
 
-🌐 Overview
-Purpose
+---
 
-Crowdfix allows citizens to:
+## Overview
 
-Report civic issues (roads, water, electricity, waste, etc.)
+CrowdFix is designed to improve how civic issues are reported and resolved. It enables citizens to raise concerns such as road damage, water supply issues, electricity problems, and waste management, while allowing authorities to verify and act on them transparently.
 
-Track government action in real time
+---
 
-Earn rewards, badges, and leaderboard rankings
+## Key Highlights
 
-File escalations when issues are ignored
+* Report civic issues across multiple categories
+* View issues in a real time public feed
+* Government verification dashboard for authorities
+* Leaderboard based on verified impact
+* Gamification through streaks, points, and badges
+* Blockchain-based reward system using Aptos
+* Escalation system for unresolved issues
 
-Improve transparency and accountability
+---
 
-Architecture
+## Problem
 
-React Single Page Application (SPA)
+Traditional complaint systems often suffer from a lack of transparency and accountability. Complaints are frequently ignored or delayed, and there is no clear way for citizens to track progress or ensure action is taken. Additionally, there are no incentives for active civic participation.
 
-Role-based access & auth
+---
 
-Blockchain reward system on Aptos
+## Solution
 
-Gamification layer with streaks, badges, and points
+CrowdFix addresses these challenges by making complaints publicly visible and introducing a structured verification workflow. It integrates blockchain to ensure trust and immutability, while also encouraging participation through a reward and gamification system.
 
-Mock data backend (extendable to Firebase)
+---
 
-⭐ Core Highlights
+## Architecture
 
-Real-time issue feed
+```text
+User → React Application → Role-based Access  
+     ↓  
+Gamification Engine  
+     ↓  
+Aptos Smart Contract (Rewards)
+```
 
-Government verification dashboard
+---
 
-Verified-impact leaderboard
+## Technology Stack
 
-Daily streak system
+### Frontend
 
-Badges and achievements
+* React (Hooks)
+* JavaScript (ES6+)
+* Tailwind CSS
 
-Escalation and complaint module
+### Blockchain
 
-Blockchain reward contract (Aptos Move)
+* Aptos Blockchain
+* Move Smart Contracts
 
-🛠 Technology Stack
-Frontend
+### Backend / Data
 
-React (Hooks)
+* Mock JSON (can be extended to Firebase or a custom backend)
 
-JavaScript (ES6+)
+### Authentication
 
-Styling
+* Email-based login
+* Role-based access (Citizen and Government)
 
-Tailwind CSS
+---
 
-Fully responsive dark-blue themed UI
+## User Roles
 
-Blockchain
+### Citizen
 
-Aptos (Move smart contract)
+* Report civic issues
+* Earn points, badges, and streaks
+* View leaderboard and personal profile
+* File escalations for unresolved issues
 
-Reward vault
+### Government (Admin)
 
-Secure token distribution
+* Verify or reject reported issues
+* Mark issues as resolved
+* Manage escalations
+* Access the government dashboard
 
-Gamification Engine
+---
 
-Photon (Mocked)
+## Features
 
-Streaks
+### Civic Issue Reporting
 
-Points
+Users can submit issues with details such as description, category, and images. These issues are immediately visible in the public feed.
 
-Achievements
+### Government Verification
 
-Authentication
+Authorities can verify, reject, or mark issues as resolved. Verified actions trigger rewards for users.
 
-Email-based login
+### Leaderboard System
 
-Extendable to wallet authentication
+Users are ranked based on their verified contributions and impact.
 
-Role-based access (Citizen vs Government)
+### Gamification
 
-Data Layer
+The platform includes a streak system, points, and achievements to encourage continuous engagement.
 
-Mock JSON data
+### Reward System
 
-Structure ready for Firebase or custom backend
+Users receive rewards for reporting issues, successful verification, and resolution. This is powered by Aptos smart contracts.
 
-🚀 Getting Started
-Prerequisites
+### Escalation System
 
-Before you begin, ensure you have:
+If an issue is not resolved within a reasonable time, users can escalate it, increasing its priority in the system.
 
-Node.js v14 or above
+---
 
-npm or yarn
+## Getting Started
 
-Git
+### Prerequisites
 
-Setup
-# Clone repository
-git clone <YOUR_REPOSITORY_URL>
-cd crowdfix
+* Node.js (version 14 or above)
+* npm or yarn
 
-# Install dependencies
+### Installation
+
+```bash
+git clone https://github.com/BlazingDeveloper/Crowd_Fix.git
+cd Crowd_Fix
 npm install
-
-# Start development server
 npm start
+```
 
+The application will run on: http://localhost:3000
 
-Local development server:
-👉 http://localhost:3000
+---
 
-🔐 User Roles & Authorization
-Citizen (Normal User)
+## Blockchain Integration
 
-Can post civic issues
+The Aptos smart contract is responsible for managing rewards securely. It ensures controlled distribution of tokens, prevents unauthorized transactions, and maintains a reward vault.
 
-Earns points, streaks, and badges
+---
 
-Appears in leaderboard
+## Screenshots
 
-Can file escalations and complaints
+Add screenshots of the following:
 
-Can view profile & gamification stats
+* Homepage or issue feed
+* Issue reporting interface
+* Leaderboard
+* Government dashboard
 
-Cannot access Government Dashboard
+---
 
-Government (Admin User)
+## Future Enhancements
 
-Can verify reported issues
+* Wallet based authentication
+* Geo tagged issue reporting
+* Analytics dashboard
+* Mobile application
+* Backend integration with Firebase or custom APIs
 
-Can mark issues as fixed
+---
 
-Can view escalations & complaints
+## Hackathon Project
 
-Can access only the Government Dashboard
+This project was developed as part of an Aptos hackathon to improve transparency and accountability in civic systems.
 
-Cannot post issues
+---
 
-Cannot view profile, badges, or gamification stats
+## Contributing
 
-Government Email Restriction
+To contribute:
 
-Only the following emails get admin access:
+* Fork the repository
+* Create a new branch
+* Make your changes
+* Submit a pull request
 
-admin@gov.in
+---
 
-official@crowdfix.gov
-
-📌 Key Features
-1. Civic Issue Reporting
-
-Citizens submit issues with description, category, and image
-
-Issues appear instantly in the public feed
-
-2. Government Verification
-
-Admins can:
-
-Verify issues
-
-Reject issues
-
-Mark them as “Fixed”
-
-Trigger rewards for citizens
-
-3. Impact-Based Leaderboard
-
-Only verified & fixed issues count
-
-Highlights top citizens
-
-Shows user’s personal rank
-
-4. Daily Streak System
-
-Streak increases on daily activity
-
-Streak resets if a day is missed
-
-Visible prominently in the UI
-
-5. Badges & Achievements
-
-Citizen earns badges like:
-
-First Step (first issue reported)
-
-Civic Hero (5 issues reported)
-
-Streak Master (3-day streak)
-
-Problem Solver (1 verified issue)
-
-Wealthy Citizen (50+ points)
-
-Locked badges appear greyed out.
-
-6. Coin Reward System
-
-Posting → small reward
-
-Government verification → large reward
-
-Fix confirmation → bonus reward
-
-Will connect with Aptos wallet in full Web3 mode
-
-7. Escalation & Complaint System
-
-If an issue stays pending too long
-
-Citizen can escalate the issue
-
-Escalated issues get red/high priority
-
-Government dashboard sorts by complaint count
-
-🧭 Navigation Logic
-Citizen Screens
-
-Feed
-
-Report Issue
-
-Profile
-
-Leaderboard
-
-❌ No Government Dashboard
-
-Government Screens
-
-Feed (public)
-
-Leaderboard
-
-Government Dashboard
-
-❌ No reporting, ❌ No profile
-
-🔗 Planned Blockchain Integration (Aptos)
-
-A Move smart contract will:
-
-Store reward funds
-
-Allow admin-only reward distribution
-
-Handle secure token transfers
-
-Prevent unauthorized payouts
-
-📦 Data Export (Future Feature)
-
-Admins will be able to export:
-
-Verified issue datasets
-
-Escalation logs
-
-Citizen-impact reports
-
-CSV/Excel formats
-
-📄 License
-
-(Add MIT / Apache 2.0 / GPL License here)
-
-🤝 Contributing
-
-Contributions welcome!
-
-# Fork repo
-# Create new branch
-git checkout -b feature-name
-
-# Commit changes
-git commit -m "Add feature"
-
-# Push
-git push origin feature-name
-
-
-Open a Pull Request 🚀
-
-📬 Contact
-
-For support or feature requests:
-
-Open a GitHub Issue
-
-Contact the project maintainer
+## License
