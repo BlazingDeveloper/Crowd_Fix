@@ -1,110 +1,69 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { MapPin } from "lucide-react";
+import "leaflet/dist/leaflet.css";
+import { LocateFixed } from "lucide-react";
+import { useState } from "react";
+import { CircleMarker, MapContainer, TileLayer, useMapEvents } from "react-leaflet";
 
-// Fix for Leaflet marker icons in Next.js
-const icon = L.icon({
-    iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-    iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-    shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-});
+type Position = [number, number];
 
-function LocationMarker({ position, setPosition }: { position: [number, number] | null, setPosition: (pos: [number, number]) => void }) {
-    const map = useMapEvents({
-        click(e) {
-            setPosition([e.latlng.lat, e.latlng.lng]);
+const toText = ([lat, lng]: Position) => `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+function ClickHandler({ onPick }: { onPick: (position: Position) => void }) {
+    useMapEvents({
+        click: (e) => {
+            const { lat, lng } = e.latlng.wrap();
+            onPick([lat, lng]);
         },
     });
-
-    useEffect(() => {
-        if (position) {
-            map.flyTo(position, map.getZoom());
-        }
-    }, [position, map]);
-
-    return position === null ? null : (
-        <Marker position={position} icon={icon} />
-    );
+    return null;
 }
 
-interface LocationPickerProps {
-    onLocationSelect: (location: string) => void;
-}
+export default function LocationPicker({ value, onChange }: { value: string; onChange: (location: string) => void }) {
+    const [map, setMap] = useState<L.Map | null>(null);
+    const [position, setPosition] = useState<Position | null>(null);
+    const [status, setStatus] = useState("");
 
-export default function LocationPicker({ onLocationSelect }: LocationPickerProps) {
-    const [position, setPosition] = useState<[number, number] | null>(null);
-    const [loading, setLoading] = useState(false);
-
-    const handleCurrentLocation = () => {
-        setLoading(true);
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    const { latitude, longitude } = pos.coords;
-                    const newPos: [number, number] = [latitude, longitude];
-                    setPosition(newPos);
-                    onLocationSelect(`${latitude}, ${longitude}`);
-                    setLoading(false);
-                },
-                (error) => {
-                    console.error(error);
-                    setLoading(false);
-                    alert("Unable to retrieve your location");
-                }
-            );
-        } else {
-            setLoading(false);
-            alert("Geolocation is not supported by your browser");
-        }
+    const pick = (next: Position) => {
+        setPosition(next);
+        setStatus("");
+        onChange(toText(next));
     };
 
-    const handleMapClick = (pos: [number, number]) => {
-        setPosition(pos);
-        onLocationSelect(`${pos[0]}, ${pos[1]}`);
+    const useMyLocation = () => {
+        if (!navigator.geolocation) return setStatus("This browser can't share your location.");
+        setStatus("Finding your location…");
+        navigator.geolocation.getCurrentPosition(
+            ({ coords }) => {
+                pick([coords.latitude, coords.longitude]);
+                map?.setView([coords.latitude, coords.longitude], 16);
+            },
+            () => setStatus("Couldn't get your location. Click the map instead."),
+        );
     };
 
     return (
-        <div className="space-y-4">
-            <div className="flex justify-between items-center">
-                <label className="block text-sm font-medium text-slate-700">
-                    Pinpoint Location
-                </label>
-                <button
-                    type="button"
-                    onClick={handleCurrentLocation}
-                    disabled={loading}
-                    className="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-md text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 shadow-sm transition-colors"
-                >
-                    <MapPin className="w-3 h-3 mr-1.5 text-indigo-500" />
-                    {loading ? "Locating..." : "Use Current Location"}
+        <fieldset>
+            <div className="mb-2 flex items-center justify-between">
+                <legend className="float-left text-sm font-semibold text-slate-800">Location</legend>
+                <button type="button" onClick={useMyLocation} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                    <LocateFixed className="h-4 w-4" aria-hidden /> Use my location
                 </button>
             </div>
-
-            <div className="h-[300px] w-full rounded-xl overflow-hidden border border-slate-200 shadow-inner relative z-0">
-                <MapContainer
-                    center={[51.505, -0.09]}
-                    zoom={13}
-                    style={{ height: "100%", width: "100%" }}
-                >
+            <div className="relative z-0 h-[320px] overflow-hidden rounded-xl border border-slate-300">
+                <MapContainer ref={setMap} center={[20.6, 78.9]} zoom={4} style={{ height: "100%", width: "100%" }}>
                     <TileLayer
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                     />
-                    <LocationMarker position={position} setPosition={handleMapClick} />
+                    <ClickHandler onPick={pick} />
+                    {position && <CircleMarker center={position} radius={9} pathOptions={{ color: "#4f46e5", fillOpacity: 0.6 }} />}
                 </MapContainer>
             </div>
-
-            {position && (
-                <p className="text-xs text-slate-500 text-center">
-                    Selected: {position[0].toFixed(6)}, {position[1].toFixed(6)}
-                </p>
-            )}
-        </div>
+            <p role="status" className="mt-2 text-sm text-slate-600">
+                {status || (value ? `Selected: ${value}` : "Zoom in and click the map to choose the spot.")}
+            </p>
+        </fieldset>
     );
 }
