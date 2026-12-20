@@ -1,32 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { useWallet } from "@aptos-labs/wallet-adapter-react";
+import { usePathname } from "next/navigation";
+import { useCrowdFix } from "./CrowdFixProvider";
 import { WalletConnect } from "./WalletConnect";
 
-export function Navbar() {
-    const { connected } = useWallet();
+const LINKS = [
+    ["/", "Reports"],
+    ["/report", "Report an issue"],
+    ["/profile", "Profile"],
+    ["/admin", "Review"],
+];
 
+export function Navbar() {
+    const { isDemo } = useCrowdFix();
+    const path = usePathname();
     return (
-        <nav className="sticky top-0 z-50 flex items-center justify-between p-6 bg-white/80 backdrop-blur-md border-b border-slate-200/50 shadow-sm transition-all" suppressHydrationWarning>
-            <Link href="/" className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-indigo-500 tracking-tight">
-                CrowdFix
-            </Link>
-            <div className="flex items-center gap-8">
-                <Link href="/feed" className="text-slate-600 hover:text-primary transition-colors font-medium text-sm uppercase tracking-wide">
-                    Feed
-                </Link>
-                <Link href="/report" className="text-slate-600 hover:text-primary transition-colors font-medium text-sm uppercase tracking-wide">
-                    Report Issue
-                </Link>
-                <Link href="/profile" className="text-slate-600 hover:text-primary transition-colors font-medium text-sm uppercase tracking-wide">
-                    Profile
-                </Link>
-                <Link href="/admin" className="text-slate-600 hover:text-primary transition-colors font-medium text-sm uppercase tracking-wide">
-                    Government
-                </Link>
-                <WalletConnect />
+        <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
+            {isDemo && (
+                <p className="bg-indigo-50 px-4 py-2 text-center text-sm text-indigo-900">
+                    Demo mode: sample data, saved only in this browser. Nothing is written to a blockchain.
+                </p>
+            )}
+            <div className="container mx-auto flex flex-wrap items-center gap-x-8 gap-y-2 px-4 py-4">
+                <Link href="/" className="text-xl font-extrabold tracking-tight text-primary">CrowdFix</Link>
+                <nav className="order-last flex w-full flex-wrap gap-x-6 gap-y-1 text-sm font-medium sm:order-none sm:w-auto">
+                    {LINKS.map(([href, label]) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-current={path === href ? "page" : undefined}
+                            className={path === href ? "text-primary" : "text-slate-600 hover:text-slate-900"}
+                        >
+                            {label}
+                        </Link>
+                    ))}
+                </nav>
+                {!isDemo && <div className="ml-auto"><WalletConnect /></div>}
             </div>
-        </nav>
+        </header>
     );
 }

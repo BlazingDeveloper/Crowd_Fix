@@ -1,90 +1,60 @@
 "use client";
 
 import { useWallet } from "@aptos-labs/wallet-adapter-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { shortAddress } from "@/lib/format";
 
 export function WalletConnect() {
-    const { connect, disconnect, connected, account, wallets } = useWallet();
-    const [isModalOpen, setIsModalOpen] = useState(false);
-
-    // If only Petra is installed/configured, we can try to connect to it directly
-    const handleConnect = async () => {
-        try {
-            const petra = wallets?.find((w) => w.name === "Petra");
-            if (petra) {
-                await connect(petra.name);
-            } else {
-                // Fallback or show modal if multiple wallets
-                setIsModalOpen(true);
-            }
-        } catch (error) {
-            console.error("Error connecting wallet:", error);
-            alert("Failed to connect wallet. Please make sure Petra wallet is installed.");
-        }
-    };
+    const { account, connected, wallets, connect, disconnect } = useWallet();
+    const [isOpen, setIsOpen] = useState(false);
+    const [error, setError] = useState("");
 
     if (connected && account) {
         return (
-            <div className="flex items-center gap-2">
-                <div className="bg-slate-800 px-4 py-2 rounded-lg border border-slate-700 text-sm font-mono text-teal-400">
-                    {account.address.slice(0, 6)}...{account.address.slice(-4)}
-                </div>
-                <button
-                    onClick={disconnect}
-                    className="bg-red-500/10 text-red-400 px-3 py-2 rounded-lg hover:bg-red-500/20 transition-colors text-sm font-semibold"
-                    suppressHydrationWarning
-                >
+            <div className="flex items-center gap-3 text-sm">
+                <span className="font-mono text-slate-700">{shortAddress(account.address.toString())}</span>
+                <button onClick={() => disconnect()} className="font-semibold text-slate-600 hover:text-slate-900">
                     Disconnect
                 </button>
             </div>
         );
     }
 
-    return (
-        <>
-            <button
-                onClick={handleConnect}
-                className="bg-teal-500 text-slate-900 px-6 py-2 rounded-lg font-bold hover:bg-teal-400 transition-all shadow-lg shadow-teal-500/20"
-                suppressHydrationWarning
-            >
-                Connect Petra
-            </button>
+    const choose = async (name: string) => {
+        try {
+            await connect(name);
+            setIsOpen(false);
+        } catch {
+            setError("The wallet did not connect. Please try again.");
+        }
+    };
 
-            {isModalOpen && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 max-w-sm w-full">
-                        <h3 className="text-xl font-bold mb-4">Select Wallet</h3>
-                        <div className="space-y-2">
-                            {wallets?.map((wallet) => (
-                                <button
-                                    key={wallet.name}
-                                    onClick={async () => {
-                                        try {
-                                            await connect(wallet.name);
-                                            setIsModalOpen(false);
-                                        } catch (error) {
-                                            console.error("Error connecting wallet:", error);
-                                            alert("Failed to connect wallet. Please try again.");
-                                        }
-                                    }}
-                                    className="w-full text-left px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors flex items-center justify-between"
-                                >
-                                    <span>{wallet.name}</span>
-                                    {wallet.readyState === "Installed" && (
-                                        <span className="text-xs bg-teal-500/20 text-teal-400 px-2 py-1 rounded">Installed</span>
-                                    )}
-                                </button>
-                            ))}
-                        </div>
+    return (
+        <div className="relative">
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                aria-expanded={isOpen}
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+                Connect wallet
+            </button>
+            {isOpen && (
+                <div className="absolute right-0 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                    {wallets.length === 0 && (
+                        <p className="p-3 text-sm text-slate-600">No Aptos wallet found. Install one, such as Petra, then reload.</p>
+                    )}
+                    {wallets.map((wallet) => (
                         <button
-                            onClick={() => setIsModalOpen(false)}
-                            className="mt-4 w-full py-2 text-slate-400 hover:text-white"
+                            key={wallet.name}
+                            onClick={() => choose(wallet.name)}
+                            className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100"
                         >
-                            Cancel
+                            {wallet.name}
                         </button>
-                    </div>
+                    ))}
+                    {error && <p role="alert" className="p-3 text-sm text-red-700">{error}</p>}
                 </div>
             )}
-        </>
+        </div>
     );
 }
