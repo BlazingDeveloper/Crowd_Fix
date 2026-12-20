@@ -1,183 +1,73 @@
-# CrowdFix – Decentralized Civic Reporting and Accountability Platform
+# CrowdFix
 
-CrowdFix is a Web3-based civic engagement platform that allows citizens to report real-world issues while ensuring transparency, accountability, and trust through blockchain technology on Aptos.
+Report civic problems in public, support the reports that matter to you, and see whether they get fixed. Reports and reviews are stored by a smart contract on Aptos, so nobody can quietly remove or change them.
 
----
+![CrowdFix showing three reports with their status, location and support count](docs/app.jpg)
 
-## Overview
+## What it does
 
-CrowdFix is designed to improve how civic issues are reported and resolved. It enables citizens to raise concerns such as road damage, water supply issues, electricity problems, and waste management, while allowing authorities to verify and act on them transparently.
+- **Report** a problem with a category, description, map location and optional photo link
+- **Support** a report, once per account
+- **Review** reports as the official account, with the most supported first
+- **Earn points** when a report you made is resolved, and build a streak by reporting on consecutive days
 
----
+## Try it
 
-## Key Highlights
-
-* Report civic issues across multiple categories
-* View issues in a real time public feed
-* Government verification dashboard for authorities
-* Leaderboard based on verified impact
-* Gamification through streaks, points, and badges
-* Blockchain-based reward system using Aptos
-* Escalation system for unresolved issues
-
----
-
-## Problem
-
-Traditional complaint systems often suffer from a lack of transparency and accountability. Complaints are frequently ignored or delayed, and there is no clear way for citizens to track progress or ensure action is taken. Additionally, there are no incentives for active civic participation.
-
----
-
-## Solution
-
-CrowdFix addresses these challenges by making complaints publicly visible and introducing a structured verification workflow. It integrates blockchain to ensure trust and immutability, while also encouraging participation through a reward and gamification system.
-
----
-
-## Architecture
-
-```text
-User → React Application → Role-based Access  
-     ↓  
-Gamification Engine  
-     ↓  
-Aptos Smart Contract (Rewards)
-```
-
----
-
-## Technology Stack
-
-### Frontend
-
-* React (Hooks)
-* JavaScript (ES6+)
-* Tailwind CSS
-
-### Blockchain
-
-* Aptos Blockchain
-* Move Smart Contracts
-
-### Backend / Data
-
-* Mock JSON (can be extended to Firebase or a custom backend)
-
-### Authentication
-
-* Email-based login
-* Role-based access (Citizen and Government)
-
----
-
-## User Roles
-
-### Citizen
-
-* Report civic issues
-* Earn points, badges, and streaks
-* View leaderboard and personal profile
-* File escalations for unresolved issues
-
-### Government (Admin)
-
-* Verify or reject reported issues
-* Mark issues as resolved
-* Manage escalations
-* Access the government dashboard
-
----
-
-## Features
-
-### Civic Issue Reporting
-
-Users can submit issues with details such as description, category, and images. These issues are immediately visible in the public feed.
-
-### Government Verification
-
-Authorities can verify, reject, or mark issues as resolved. Verified actions trigger rewards for users.
-
-### Leaderboard System
-
-Users are ranked based on their verified contributions and impact.
-
-### Gamification
-
-The platform includes a streak system, points, and achievements to encourage continuous engagement.
-
-### Reward System
-
-Users receive rewards for reporting issues, successful verification, and resolution. This is powered by Aptos smart contracts.
-
-### Escalation System
-
-If an issue is not resolved within a reasonable time, users can escalate it, increasing its priority in the system.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-* Node.js (version 14 or above)
-* npm or yarn
-
-### Installation
+You need Node.js 22.18+. The app starts in **demo mode**, with sample data saved in your browser. You don't need a wallet or a blockchain.
 
 ```bash
-git clone https://github.com/BlazingDeveloper/Crowd_Fix.git
-cd Crowd_Fix
+cd frontend
 npm install
-npm start
+npm run dev
 ```
 
-The application will run on: http://localhost:3000
+Open http://localhost:3000.
 
----
+## Run it on Aptos
 
-## Blockchain Integration
+You need the [Aptos CLI](https://aptos.dev/build/cli) and an Aptos wallet. The account that publishes the contract becomes the reviewer.
 
-The Aptos smart contract is responsible for managing rewards securely. It ensures controlled distribution of tokens, prevents unauthorized transactions, and maintains a reward vault.
+```bash
+cd move
+aptos init --network testnet
+aptos move publish --named-addresses crowdfix=default
+```
 
----
+Copy `frontend/.env.example` to `frontend/.env.local`, set `NEXT_PUBLIC_MODULE_ADDRESS` to your account address, and restart the app.
 
-## Screenshots
+## Contract rules
 
-Add screenshots of the following:
+| Function | Who | Rule |
+|---|---|---|
+| `report_issue` | Anyone | Text fields are required and have length limits |
+| `vote_issue` | Anyone | One vote per account per issue |
+| `resolve_issue` | Reviewer | Pending issues only. Gives the reporter 10 points |
+| `reject_issue` | Reviewer | Pending issues only. Gives no points |
 
-* Homepage or issue feed
-* Issue reporting interface
-* Leaderboard
-* Government dashboard
+A reviewed issue can't be reviewed again, so points can't be given twice.
 
----
+## How it fits together
 
-## Future Enhancements
+```
+move/sources/crowdfix.move    Smart contract and its tests
+frontend/src/lib/             One data interface with two versions: contract and demo
+frontend/src/app/             Reports, report form, review and profile pages
+```
 
-* Wallet based authentication
-* Geo tagged issue reporting
-* Analytics dashboard
-* Mobile application
-* Backend integration with Firebase or custom APIs
+Built with Move, Next.js, TypeScript, Tailwind CSS and Leaflet.
 
----
+## Tests
 
-## Hackathon Project
+```bash
+cd frontend && npm test
+cd move && aptos move test --dev
+```
 
-This project was developed as part of an Aptos hackathon to improve transparency and accountability in civic systems.
+## Limits
 
----
+- No contract is currently published for this version.
+- One account reviews every report.
+- Photos are links. The app doesn't upload files.
+- On-chain reports are public and permanent, including the reporter's address and the location.
 
-## Contributing
-
-To contribute:
-
-* Fork the repository
-* Create a new branch
-* Make your changes
-* Submit a pull request
-
----
-
-## License
+This is a team project.
